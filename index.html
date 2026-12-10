@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frame Time</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="panel-shell">
+    <!-- Top Header -->
+    <header class="panel-header">
+      <div class="header-left">
+        <span id="status-dot" class="status-dot pulsing"></span>
+        <span class="app-title truncate">Frame Time</span>
+      </div>
+      <div class="row-gap">
+        <span id="status-badge" class="status-badge">Active</span>
+        <button id="toggle-widget-btn" type="button" class="icon-btn-sm" title="Toggle Mini Widget Mode" aria-label="Toggle Mini Widget Mode">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar">
+      <button type="button" data-tab="timer" class="tab-btn active">Timer</button>
+      <button type="button" data-tab="projects" class="tab-btn">Projects</button>
+      <button type="button" data-tab="settings" class="tab-btn">Settings</button>
+    </nav>
+
+    <!-- TAB 1: TIMER -->
+    <main id="tab-timer" class="tab-content">
+      <!-- Active Project Card -->
+      <section id="active-project-card" class="card">
+        <div class="row-between project-head-row">
+          <div style="min-width: 0;">
+            <div class="muted hide-in-widget">Current Project</div>
+            <div id="project-name" class="project-title truncate">Untitled Project</div>
+          </div>
+          <span id="project-saved-pill" class="badge-pill hide-in-widget">Unsaved</span>
+        </div>
+
+        <div class="clock-row">
+          <div class="session-block">
+            <div class="row-gap hide-in-widget">
+              <span class="muted">Session</span>
+              <span id="lap-badge" class="badge-pill hidden tabular-nums">Lap #1</span>
+              <button id="edit-time-btn" type="button" class="icon-btn-sm" title="Edit session time on timeline" aria-label="Edit session time">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+            </div>
+            <div id="session-clock" class="session-clock tabular-nums">00:00:00</div>
+          </div>
+          <span id="widget-break-chip" class="badge-pill widget-only tabular-nums">Break 30:00</span>
+          <div class="hide-in-widget" style="text-align: right;">
+            <div class="muted">Project Total</div>
+            <div id="total-clock" class="total-clock tabular-nums">00:00:00</div>
+          </div>
+        </div>
+
+        <!-- Edit vs Render Breakdown -->
+        <div class="sub-splits tabular-nums">
+          <span class="split-pill">
+            <span class="mini-dot" style="background: var(--ae-success);"></span>
+            <span>Edit: <strong id="edit-total-readout" style="color: var(--ae-text);">00:00:00</strong></span>
+          </span>
+          <span class="split-pill">
+            <span class="mini-dot" style="background: var(--ae-render);"></span>
+            <span>Render: <strong id="render-total-readout" style="color: var(--ae-text);">00:00:00</strong></span>
+          </span>
+        </div>
+
+        <!-- Edit Mode Banner -->
+        <div id="edit-mode-banner" class="banner hidden">
+          <span>Edit Mode: Drag timeline to adjust session</span>
+          <button id="edit-done-inline" type="button" class="btn-sm btn-accent">Done</button>
+        </div>
+
+        <!-- Activity Status Line -->
+        <div class="row-between hide-in-widget" style="padding-top: 4px; border-top: 1px solid var(--ae-border);">
+          <span class="muted">Work Detection:</span>
+          <span id="activity-detail" style="font-size: 12px; font-weight: 500; color: var(--ae-success);">Waiting for AE activity...</span>
+        </div>
+
+        <!-- Icon Controls -->
+        <div id="controls-grid" class="controls-grid">
+          <button id="pause-btn" type="button" class="ctrl-btn btn-accent" title="Pause Timer" aria-label="Pause Timer"></button>
+          <button id="lap-session-btn" type="button" class="ctrl-btn btn-ghost hidden" title="Lap / New Session (saves time & starts 00:00:00)" aria-label="Lap Session">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" />
+            </svg>
+          </button>
+          <button id="reset-session-btn" type="button" class="ctrl-btn btn-ghost" title="Reset / Discard Current Session (2-step confirm)" aria-label="Reset Session">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+          <button id="manual-break-btn" type="button" class="ctrl-btn btn-ghost" title="Take a Break Now" aria-label="Take a Break">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" y1="2" x2="6" y2="4" />
+              <line x1="10" y1="2" x2="10" y2="4" />
+              <line x1="14" y1="2" x2="14" y2="4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 2-Step Reset Warning -->
+        <div id="reset-confirm-banner" class="banner danger hidden">
+          <span>Discard current session? Click Reset again</span>
+          <button id="cancel-reset-btn" type="button" class="btn-sm btn-ghost">Cancel</button>
+        </div>
+
+        <div id="action-feedback" class="feedback-text hidden"></div>
+
+        <!-- Optional Saved Laps Strip -->
+        <div id="laps-container" class="laps-box hidden">
+          <div class="row-between muted">
+            <span>Saved Laps</span>
+            <span id="laps-count" class="tabular-nums">0 laps</span>
+          </div>
+          <div id="laps-list" class="laps-list"></div>
+        </div>
+
+        <!-- Tiny Goal Progress Bar (only in Mini Widget Mode) -->
+        <div id="widget-goal-strip" class="widget-goal-strip widget-only">
+          <div id="widget-goal-fill" class="widget-goal-fill" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <!-- Daily Goal Timeline Card -->
+      <section id="timeline-card" class="card select-none">
+        <div class="row-between">
+          <span class="card-title">Daily Goal Timeline</span>
+          <div class="row-gap">
+            <button id="goal-dec-btn" type="button" class="btn-xs-sq" title="Decrease daily goal" aria-label="Decrease goal">−</button>
+            <span id="goal-hours-badge" class="goal-badge tabular-nums" title="Drag left/right to set goal hours">8h</span>
+            <button id="goal-inc-btn" type="button" class="btn-xs-sq" title="Increase daily goal" aria-label="Increase goal">+</button>
+          </div>
+        </div>
+
+        <div id="timeline-ruler" class="ruler tabular-nums" title="Scroll wheel to zoom daily goal">
+          <span>0h</span><span>2h</span><span>4h</span><span>6h</span><span>8h</span>
+        </div>
+
+        <div id="timeline-interactive" class="timeline-interactive" title="Drag left/right to set daily goal • Scroll to zoom">
+          <div id="timeline-track" class="timeline-track"></div>
+          <div class="goal-grip"><div class="goal-grip-bar"></div></div>
+          <div id="timeline-playhead" class="playhead" style="left: 0%;">
+            <div id="timeline-playhead-line" class="playhead-line">
+              <div id="timeline-playhead-head" class="playhead-head"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="timeline-hover-info" class="muted truncate">Today: 0% of 8h goal</div>
+
+        <div class="row-between tabular-nums" style="padding-top: 6px; border-top: 1px solid var(--ae-border); font-size: 12px;">
+          <span class="muted">Worked: <strong id="timeline-worked" style="color: var(--ae-text);">00h 00m</strong></span>
+          <span id="timeline-remaining" class="muted">Left: 08h 00m</span>
+        </div>
+      </section>
+
+      <!-- Break & Hydration Alarm Card -->
+      <section id="break-card" class="card">
+        <div class="row-between">
+          <span class="card-title">Break &amp; Hydration Alarm</span>
+          <label class="row-gap muted" style="cursor: pointer;">
+            <input id="break-enabled" type="checkbox" checked style="accent-color: var(--ae-accent);" />
+            <span>On</span>
+          </label>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div class="row-between" style="font-size: 12px;">
+            <span class="muted">Next break in</span>
+            <span id="break-countdown" class="tabular-nums" style="font-weight: 600;">30:00</span>
+          </div>
+          <div class="progress-bg">
+            <div id="break-progress-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <span class="muted">Remind every:</span>
+          <div class="interval-group">
+            <button type="button" data-interval="30" class="interval-btn chip-btn active">30m</button>
+            <button type="button" data-interval="45" class="interval-btn chip-btn">45m</button>
+            <button type="button" data-interval="60" class="interval-btn chip-btn">60m</button>
+          </div>
+        </div>
+
+        <div class="tag-list">
+          <span class="tag-chip">Stretch</span>
+          <span class="tag-chip">Drink Water</span>
+          <span class="tag-chip">Eye Rest</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: PROJECTS LOG -->
+    <main id="tab-projects" class="tab-content hidden">
+      <section class="card">
+        <div class="row-gap">
+          <input id="project-search" type="text" class="text-input full-width" placeholder="Filter projects or tags..." />
+          <button id="export-csv-btn" type="button" class="btn-sm btn-ghost" title="Export CSV Report" aria-label="Export CSV" style="height: 30px; display: inline-flex; align-items: center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" data-period="all" class="period-btn chip-btn active">All Time</button>
+          <button type="button" data-period="week" class="period-btn chip-btn">This Week</button>
+          <button type="button" data-period="today" class="period-btn chip-btn">Today</button>
+        </div>
+
+        <div id="project-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <div id="export-toast" class="feedback-text hidden"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: SETTINGS -->
+    <main id="tab-settings" class="tab-content hidden">
+      <!-- Theme & Accent -->
+      <section class="card">
+        <div class="row-between">
+          <span class="card-title">Theme &amp; Accent Color</span>
+          <span id="accent-hex-label" class="muted" style="font-family: monospace;">#2D8CEB</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span class="muted">Preset Themes</span>
+          <div class="theme-grid">
+            <button type="button" data-theme="ae-blue" class="theme-btn active">
+              <span class="swatch-dot" style="background:#2d8ceb;"></span><span class="truncate">AE Classic</span>
+            </button>
+            <button type="button" data-theme="crimson" class="theme-btn">
+              <span class="swatch-dot" style="background:#ef4444;"></span><span class="truncate">Crimson Pro</span>
+            </button>
+            <button type="button" data-theme="emerald" class="theme-btn">
+              <span class="swatch-dot" style="background:#10b981;"></span><span class="truncate">Emerald Focus</span>
+            </button>
+            <button type="button" data-theme="amber" class="theme-btn">
+              <span class="swatch-dot" style="background:#f59e0b;"></span><span class="truncate">Sunset Gold</span>
+            </button>
+            <button type="button" data-theme="violet" class="theme-btn">
+              <span class="swatch-dot" style="background:#8b5cf6;"></span><span class="truncate">Neon Violet</span>
+            </button>
+            <button type="button" data-theme="obsidian" class="theme-btn">
+              <span class="swatch-dot" style="background:#06b6d4;"></span><span class="truncate">OLED Cyan</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--ae-border);">
+          <span class="muted">Custom Accent:</span>
+          <div class="row-gap">
+            <button type="button" data-accent="#2d8ceb" class="accent-dot" style="background:#2d8ceb;" title="AE Blue"></button>
+            <button type="button" data-accent="#ef4444" class="accent-dot" style="background:#ef4444;" title="Red"></button>
+            <button type="button" data-accent="#10b981" class="accent-dot" style="background:#10b981;" title="Green"></button>
+            <button type="button" data-accent="#f59e0b" class="accent-dot" style="background:#f59e0b;" title="Amber"></button>
+            <button type="button" data-accent="#ec4899" class="accent-dot" style="background:#ec4899;" title="Pink"></button>
+            <label class="picker-label" title="Pick custom color">
+              <input id="custom-accent-picker" type="color" value="#2d8ceb" class="picker-input" />
+              <span>Pick</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tracking & Goal -->
+      <section class="card">
+        <span class="card-title">Tracking &amp; Daily Goal</span>
+
+        <div class="row-between">
+          <span class="muted">Daily work target:</span>
+          <select id="settings-goal-select" class="select-input">
+            <option value="4">4 hours</option>
+            <option value="6">6 hours</option>
+            <option value="8" selected>8 hours</option>
+            <option value="10">10 hours</option>
+            <option value="12">12 hours</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <span class="muted">Enable Lap button &amp; session splits</span>
+          <input id="toggle-lap-feature" type="checkbox" />
+        </label>
+        <label class="checkbox-row">
+          <span class="muted">Allow mouse timeline adjustment</span>
+          <input id="opt-mouse-timeline" type="checkbox" />
+        </label>
+        <label class="checkbox-row">
+          <span class="muted">Auto-start on new unsaved project</span>
+          <input id="opt-autostart-unsaved" type="checkbox" checked />
+        </label>
+        <label class="checkbox-row">
+          <span class="muted">Carry time over on first Save (Ctrl+S)</span>
+          <input id="opt-carry-save" type="checkbox" checked />
+        </label>
+        <label class="checkbox-row">
+          <span class="muted">Separate Render Queue time</span>
+          <input id="opt-track-render" type="checkbox" checked />
+        </label>
+      </section>
+
+      <!-- Idle & Break Sound -->
+      <section class="card">
+        <span class="card-title">Idle &amp; Break Sound</span>
+
+        <div class="row-between">
+          <span class="muted">Auto-pause if no AE change for:</span>
+          <select id="opt-idle-min" class="select-input">
+            <option value="3">3 min</option>
+            <option value="5" selected>5 min</option>
+            <option value="10">10 min</option>
+            <option value="0">Never</option>
+          </select>
+        </div>
+
+        <div class="row-between">
+          <span class="muted">Alarm sound:</span>
+          <div class="row-gap">
+            <select id="opt-chime-type" class="select-input">
+              <option value="soft-bell" selected>Soft Bell</option>
+              <option value="wood-tick">Warm Marimba</option>
+              <option value="zen-chord">Zen Chord</option>
+              <option value="silent">Silent</option>
+            </select>
+            <button id="test-sound-btn" type="button" class="btn-sm btn-ghost">Test</button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <span class="muted">Volume:</span>
+          <input id="opt-volume" type="range" min="0" max="100" value="65" style="width: 130px;" />
+        </div>
+
+        <label class="checkbox-row">
+          <span class="muted">Pause timer while break modal is open</span>
+          <input id="opt-pause-on-break" type="checkbox" checked />
+        </label>
+      </section>
+
+      <!-- Version & Updates -->
+      <section class="card">
+        <div class="row-between">
+          <span class="card-title">Version &amp; Updates</span>
+          <span id="current-version-badge" class="badge-pill tabular-nums">v1.0.0</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span class="muted">Update manifest URL (optional version.json):</span>
+          <input id="opt-update-url" type="text" class="text-input full-width" placeholder="https://.../version.json" />
+        </div>
+
+        <div class="row-between">
+          <button id="check-update-btn" type="button" class="btn-sm btn-ghost">Check for Updates</button>
+          <button id="download-update-btn" type="button" class="btn-sm btn-accent hidden">Download Update</button>
+        </div>
+
+        <div id="update-status-text" class="muted">Up to date (local package v1.0.0).</div>
+      </section>
+    </main>
+
+    <div id="host-mode-note" class="host-note">Connecting to After Effects...</div>
+  </div>
+
+  <!-- Break Reminder Modal -->
+  <div id="break-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="row-gap" style="gap: 10px;">
+        <div class="modal-badge">!</div>
+        <div>
+          <div style="font-size: 14px; font-weight: 600;">Time for a Quick Break</div>
+          <div id="modal-subtitle" class="muted">You've been actively working for 30 minutes</div>
+        </div>
+      </div>
+
+      <div class="modal-tips">
+        <div style="font-weight: 600; color: var(--ae-text);">Quick 2-Minute Reset:</div>
+        <ul>
+          <li>Stand up &amp; stretch your shoulders, neck, and wrists</li>
+          <li>Drink a glass of water</li>
+          <li>Look at something 6 meters away for 20 seconds</li>
+        </ul>
+      </div>
+
+      <div class="row-between" style="font-size: 12px;">
+        <span class="muted">Break duration</span>
+        <span id="break-elapsed" class="tabular-nums" style="font-weight: 600;">00:00</span>
+      </div>
+
+      <div class="modal-actions">
+        <button id="snooze-btn" type="button" class="modal-btn btn-ghost">Snooze 5 min</button>
+        <button id="resume-work-btn" type="button" class="modal-btn btn-accent">Back to Work</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/csinterface.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

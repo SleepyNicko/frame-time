@@ -1,0 +1,8 @@
+{
+  "name": "Frame Time",
+  "version": "1.0.1",
+  "updateUrl": "https://raw.githubusercontent.com/SleepyNicko/frame-time/main/version.json",
+  "downloadUrl": "https://github.com/SleepyNicko/frame-time/releases/latest",
+  "zipUrl": "https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip",
+  "releaseNotes": "After Effects-native dark scrollbar styling and responsive mini widget mode."
+}
