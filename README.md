@@ -9,14 +9,14 @@ Created by [Sleepy Nicko](https://github.com/SleepyNicko).
 ## Features
 
 - **Instant Tracking (Even Before Saving)**: Starts timing new `Untitled` projects immediately and seamlessly carries the accumulated time over when you save with `Ctrl + S`.
-- **Smart Work & Idle Detection**: Monitors After Effects composition activity (timeline scrubbing, layer/property changes, item edits, dirty state) and auto-pauses when you step away.
+- **Smart Work & Idle Detection**: Monitors After Effects composition activity (timeline scrubbing, layer/property changes, item edits, dirty state), keeps counting smoothly even while dragging the CTI, auto-pauses when you step away, and records **Idle Time** separately per project and per day.
 - **Edit vs Render Queue Split**: Detects when After Effects is rendering (`Render Queue`) so render hours are tracked separately and break alarms don't interrupt renders.
-- **Break & Hydration Alarm**: Tracks *active* working minutes (`30m` / `45m` / `60m`) and pops a non-blocking break reminder with built-in offline **WebAudio chimes** (`Soft Bell`, `Warm Marimba`, `Zen Chord`, or `Silent`) and volume control.
-- **Daily Goal Timeline**: Set a daily target (`4h`–`16h`) with a visual timeline + live playhead. Protected against accidental mouse drags/scrolls by default (optional toggle in Settings + **Pencil Edit Mode** for manual session adjustments).
-- **Safe Controls**: Icon-based `Play/Pause`, **2-step Reset with warning**, optional `Lap` mode in Settings, and a **Responsive Mini Widget / Horizontal Toolbar Strip** when resized small.
-- **Project Log & CSV Export**: Search and filter by `All Time` / `This Week` / `Today`, add custom client/phase tags, and export UTF-8 CSV reports.
+- **Break, Hydration & Wellness Routine**: Tracks *active* working minutes (`30m` / `45m` / `60m`) with a reset countdown button, pops a non-blocking break reminder with built-in offline **WebAudio chimes** (`Soft Bell`, `Warm Marimba`, `Zen Chord`, or `Silent`), and tracks daily `Stretch`, `Water`, and `Eye Rest` routine goals.
+- **Daily Goal Timeline**: Set a daily target (`4h`–`16h`) with a visual timeline, live playhead, and optional lightweight GPU fill-wave animation (toggleable in Settings). Protected against accidental mouse drags/scrolls by default (optional toggle in Settings + **Pencil Edit Mode** for manual session adjustments).
+- **Safe Controls & Collapsible Cards**: Icon-based `Play/Pause`, **2-step Reset with warning**, optional `Lap` mode in Settings, collapsible Timeline/Break cards, and a **Responsive Mini Widget / Horizontal Toolbar Strip** when resized small.
+- **Week/Month Charts, Efficiency Drill-Down & CSV Export**: Switch between a `Hours × Days` **Weekly Stacked Project Chart** and a **Monthly Heatmap Calendar**, click any day to inspect **Active Edit / Render / Idle Efficiency** (`Donut Ring` ↔ `Metric Tiles`), filter projects by `All Time` / `This Week` / `Today`, add custom tags, and export UTF-8 CSV reports.
 - **6 Preset Themes + Custom Accent Picker**: Match your setup (`AE Classic`, `Crimson Pro`, `Emerald Focus`, `Sunset Gold`, `Neon Violet`, `OLED Cyan`) or pick any custom color, with AE-native dark scrollbars.
-- **Crash-Safe Storage & Update Checker**: Saves automatically every 10 seconds to `%APPDATA%\Frame_Time\data.json` (preserved across updates) and checks GitHub for new versions.
+- **Crash-Safe Custom Storage & Update Checker**: Saves automatically every 10 seconds to `%APPDATA%\Frame_Time\data.json` (or any custom data/cache folder chosen in Settings) and checks GitHub for new versions.
 
 ---
 
@@ -50,12 +50,13 @@ Created by [Sleepy Nicko](https://github.com/SleepyNicko).
 
 ### امکانات اصلی
 - شروع خودکار زمان‌سنج از لحظه ساخت پروژه جدید (و انتقال زمان پس از اولین `Ctrl + S`)
-- تشخیص فعالیت واقعی در کامپوزیشن و توقف خودکار در زمان بیکاری (`Idle`)
+- تشخیص فعالیت واقعی در کامپوزیشن، شمارش پیوسته هنگام درگ CTI، و ثبت دقیق **زمان بیکاری (`Idle`)**
 - تفکیک زمان **ادیت واقعی** از زمان **رندر (`Render Queue`)**
-- آلارم هوشمند استراحت (کشش بدن، آب خوردن، استراحت چشم) با صدای زنگ ملایم قابل تنظیم
-- تایم‌لاین هدف روزانه + حالت ادیت دستی با مداد + ریست دو مرحله‌ای امن
+- آلارم هوشمند استراحت + **روتین روزانه** (`Stretch`، `Water`، `Eye Rest`) و دکمه ریست تایمر استراحت
+- نمودارهای **هفتگی (`Hours × Days`)** و **تقویم ماهانه (`Heatmap`)** با قابلیت کلیک روی هر روز برای دیدن نمودار دایره‌ای کارایی (`Active / Render / Idle`)
+- تایم‌لاین هدف روزانه با موج نورانی سبک (قابل خاموش/روشن در تنظیمات)، حالت ادیت دستی با مداد، و جمع‌شدن کارت‌ها با کلیک روی عنوان
 - تبدیل خودکار به **مینی‌ویجت** یا **نوار افقی باریک** هنگام کوچک کردن پنجره پنل
-- خروجی `CSV` (با پشتیبانی از نام‌های فارسی) + ۶ تم آماده و انتخابگر رنگ دلخواه
+- انتخاب پوشه‌ی دلخواه برای ذخیره‌ی کش و دیتا (`Browse...`)، خروجی `CSV` فارسی، و ۶ تم آماده + انتخابگر رنگ دلخواه
 
 ### نصب در ویندوز
 1. فایل **`Install-Frame-Time.bat`** را اجرا کنید (دابل‌کلیک).
@@ -66,7 +67,7 @@ Created by [Sleepy Nicko](https://github.com/SleepyNicko).
 
 ## Data Storage & Privacy
 - 100% local & offline. No telemetry or external servers are contacted unless you manually click **Check for Updates**.
-- Time logs and settings are stored locally at `%APPDATA%\Frame_Time\data.json` (Windows) or `~/Library/Application Support/Frame_Time/data.json` (macOS).
+- Time logs and settings are stored locally at `%APPDATA%\Frame_Time\data.json` (Windows) or `~/Library/Application Support/Frame_Time/data.json` (macOS), or in your chosen custom storage folder via Settings.
 
 ## License
 [MIT License](LICENSE) © 2026 Sleepy Nicko

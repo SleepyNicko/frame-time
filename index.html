@@ -67,7 +67,7 @@
           </div>
         </div>
 
-        <!-- Edit vs Render Breakdown -->
+        <!-- Edit / Render / Idle Breakdown -->
         <div class="sub-splits tabular-nums">
           <span class="split-pill">
             <span class="mini-dot" style="background: var(--ae-success);"></span>
@@ -76,6 +76,10 @@
           <span class="split-pill">
             <span class="mini-dot" style="background: var(--ae-render);"></span>
             <span>Render: <strong id="render-total-readout" style="color: var(--ae-text);">00:00:00</strong></span>
+          </span>
+          <span class="split-pill">
+            <span class="mini-dot" style="background: var(--ae-warning);"></span>
+            <span>Idle: <strong id="idle-total-readout" style="color: var(--ae-text);">00:00:00</strong></span>
           </span>
         </div>
 
@@ -143,75 +147,236 @@
       <!-- Daily Goal Timeline Card -->
       <section id="timeline-card" class="card select-none">
         <div class="row-between">
-          <span class="card-title">Daily Goal Timeline</span>
-          <div class="row-gap">
+          <button id="timeline-title-toggle" type="button" class="card-title-btn" title="Click to collapse/expand">
+            <span>Daily Goal Timeline</span>
+            <span id="timeline-chevron" class="chev">▾</span>
+          </button>
+          <div id="timeline-head-controls" class="row-gap">
             <button id="goal-dec-btn" type="button" class="btn-xs-sq" title="Decrease daily goal" aria-label="Decrease goal">−</button>
             <span id="goal-hours-badge" class="goal-badge tabular-nums" title="Drag left/right to set goal hours">8h</span>
             <button id="goal-inc-btn" type="button" class="btn-xs-sq" title="Increase daily goal" aria-label="Increase goal">+</button>
           </div>
         </div>
 
-        <div id="timeline-ruler" class="ruler tabular-nums" title="Scroll wheel to zoom daily goal">
-          <span>0h</span><span>2h</span><span>4h</span><span>6h</span><span>8h</span>
-        </div>
+        <div id="timeline-card-body" class="card-sub-body">
+          <div id="timeline-ruler" class="ruler tabular-nums" title="Scroll wheel to zoom daily goal">
+            <span>0h</span><span>2h</span><span>4h</span><span>6h</span><span>8h</span>
+          </div>
 
-        <div id="timeline-interactive" class="timeline-interactive" title="Drag left/right to set daily goal • Scroll to zoom">
-          <div id="timeline-track" class="timeline-track"></div>
-          <div class="goal-grip"><div class="goal-grip-bar"></div></div>
-          <div id="timeline-playhead" class="playhead" style="left: 0%;">
-            <div id="timeline-playhead-line" class="playhead-line">
-              <div id="timeline-playhead-head" class="playhead-head"></div>
+          <div id="timeline-interactive" class="timeline-interactive" title="Drag left/right to set daily goal • Scroll to zoom">
+            <div id="timeline-track" class="timeline-track">
+              <div id="timeline-segments" class="timeline-segments"></div>
+              <div id="timeline-wave" class="timeline-wave"></div>
+            </div>
+            <div class="goal-grip"><div class="goal-grip-bar"></div></div>
+            <div id="timeline-playhead" class="playhead" style="left: 0%;">
+              <div id="timeline-playhead-line" class="playhead-line">
+                <div id="timeline-playhead-head" class="playhead-head"></div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div id="timeline-hover-info" class="muted truncate">Today: 0% of 8h goal</div>
+          <div id="timeline-hover-info" class="muted truncate">Today: 0% of 8h goal</div>
 
-        <div class="row-between tabular-nums" style="padding-top: 6px; border-top: 1px solid var(--ae-border); font-size: 12px;">
-          <span class="muted">Worked: <strong id="timeline-worked" style="color: var(--ae-text);">00h 00m</strong></span>
-          <span id="timeline-remaining" class="muted">Left: 08h 00m</span>
+          <div class="row-between tabular-nums" style="padding-top: 6px; border-top: 1px solid var(--ae-border); font-size: 12px;">
+            <span class="muted">Worked: <strong id="timeline-worked" style="color: var(--ae-text);">00h 00m</strong></span>
+            <span id="timeline-remaining" class="muted">Left: 08h 00m</span>
+          </div>
         </div>
       </section>
 
       <!-- Break & Hydration Alarm Card -->
       <section id="break-card" class="card">
         <div class="row-between">
-          <span class="card-title">Break &amp; Hydration Alarm</span>
-          <label class="row-gap muted" style="cursor: pointer;">
+          <button id="break-title-toggle" type="button" class="card-title-btn" title="Click to collapse/expand">
+            <span>Break &amp; Hydration Alarm</span>
+            <span id="break-chevron" class="chev">▾</span>
+          </button>
+          <label id="break-head-controls" class="row-gap muted" style="cursor: pointer;">
             <input id="break-enabled" type="checkbox" checked style="accent-color: var(--ae-accent);" />
             <span>On</span>
           </label>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-          <div class="row-between" style="font-size: 12px;">
-            <span class="muted">Next break in</span>
-            <span id="break-countdown" class="tabular-nums" style="font-weight: 600;">30:00</span>
+        <div id="break-card-body" class="card-sub-body">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div class="row-between" style="font-size: 12px;">
+              <span class="muted">Next break in</span>
+              <div class="row-gap">
+                <span id="break-countdown" class="tabular-nums" style="font-weight: 600;">30:00</span>
+                <button id="reset-break-btn" type="button" class="icon-btn-sm" title="Reset break countdown" aria-label="Reset break countdown">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="progress-bg">
+              <div id="break-progress-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
           </div>
-          <div class="progress-bg">
-            <div id="break-progress-bar" class="progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
 
-        <div class="row-between">
-          <span class="muted">Remind every:</span>
-          <div class="interval-group">
-            <button type="button" data-interval="30" class="interval-btn chip-btn active">30m</button>
-            <button type="button" data-interval="45" class="interval-btn chip-btn">45m</button>
-            <button type="button" data-interval="60" class="interval-btn chip-btn">60m</button>
+          <div class="row-between">
+            <span class="muted">Remind every:</span>
+            <div class="interval-group">
+              <button type="button" data-interval="30" class="interval-btn chip-btn active">30m</button>
+              <button type="button" data-interval="45" class="interval-btn chip-btn">45m</button>
+              <button type="button" data-interval="60" class="interval-btn chip-btn">60m</button>
+            </div>
           </div>
-        </div>
 
-        <div class="tag-list">
-          <span class="tag-chip">Stretch</span>
-          <span class="tag-chip">Drink Water</span>
-          <span class="tag-chip">Eye Rest</span>
+          <div id="routine-list" class="tag-list">
+            <button type="button" data-routine="stretch" class="tag-chip routine-btn tabular-nums" title="Click to log +1 • Right-click to -1">Stretch 0/3</button>
+            <button type="button" data-routine="water" class="tag-chip routine-btn tabular-nums" title="Click to log +1 • Right-click to -1">Water 0/6</button>
+            <button type="button" data-routine="eye" class="tag-chip routine-btn tabular-nums" title="Click to log +1 • Right-click to -1">Eye Rest 0/6</button>
+          </div>
         </div>
       </section>
     </main>
 
     <!-- TAB 2: PROJECTS LOG -->
     <main id="tab-projects" class="tab-content hidden">
+      <!-- Weekly & Monthly Project Charts Card -->
+      <section id="projects-chart-card" class="card">
+        <div class="row-between">
+          <div class="row-gap">
+            <span class="card-title">Stats</span>
+            <div class="mode-switch">
+              <button id="stats-mode-week" type="button" class="mode-btn active">Week</button>
+              <button id="stats-mode-month" type="button" class="mode-btn">Month</button>
+            </div>
+          </div>
+          <div class="row-gap">
+            <span id="week-total-badge" class="badge-pill tabular-nums">00h 00m</span>
+            <button id="toggle-charts-btn" type="button" class="icon-btn-sm" title="Collapse/Expand Charts" aria-label="Toggle Charts">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="projects-chart-body" class="chart-body">
+          <!-- WEEK VIEW: XY Axis Hours x Days Stacked Project Bar Chart -->
+          <div id="week-view-box" class="chart-view-box">
+            <div class="xy-chart-wrap">
+              <div id="xy-yaxis" class="xy-yaxis tabular-nums">
+                <span>8h</span><span>6h</span><span>4h</span><span>2h</span><span>0h</span>
+              </div>
+              <div class="xy-plot">
+                <div class="xy-gridlines">
+                  <div class="xy-gridline"></div>
+                  <div class="xy-gridline"></div>
+                  <div class="xy-gridline"></div>
+                  <div class="xy-gridline"></div>
+                  <div class="xy-gridline base"></div>
+                </div>
+                <div id="week-bars" class="xy-bars"></div>
+              </div>
+            </div>
+            <div class="xy-xaxis-row">
+              <div class="xy-yaxis-spacer"></div>
+              <div id="week-xaxis" class="xy-xaxis tabular-nums"></div>
+            </div>
+            <div id="chart-legend" class="chart-legend"></div>
+          </div>
+
+          <!-- MONTH VIEW: 30-Day Heatmap Calendar -->
+          <div id="month-view-box" class="chart-view-box hidden">
+            <div class="row-between">
+              <div class="row-gap">
+                <button id="cal-prev-btn" type="button" class="btn-xs-sq" title="Previous month" aria-label="Previous month">‹</button>
+                <span id="cal-month-label" class="card-title tabular-nums">Dec 2026</span>
+                <button id="cal-next-btn" type="button" class="btn-xs-sq" title="Next month" aria-label="Next month">›</button>
+              </div>
+              <div class="cal-scale" title="Activity intensity">
+                <span class="muted" style="font-size:11px;">Less</span>
+                <span class="cal-swatch" style="opacity:0.25;"></span>
+                <span class="cal-swatch" style="opacity:0.55;"></span>
+                <span class="cal-swatch" style="opacity:0.95;"></span>
+                <span class="muted" style="font-size:11px;">More</span>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <span>Sa</span><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span>
+            </div>
+            <div id="cal-grid" class="cal-grid tabular-nums"></div>
+          </div>
+
+          <div id="chart-hover-readout" class="muted truncate tabular-nums">Click a day to inspect • Hover for projects</div>
+
+          <!-- Efficiency Breakdown (Donut <-> 3 Tiles on click) -->
+          <div class="chart-divider"></div>
+          <div id="efficiency-box" class="eff-box">
+            <div class="row-between">
+              <div class="row-gap" style="min-width: 0;">
+                <span id="eff-scope-title" class="card-title truncate">Time Efficiency</span>
+                <button id="eff-clear-day" type="button" class="badge-pill hidden" title="Back to overall stats" style="cursor: pointer;">All ×</button>
+              </div>
+              <span id="eff-focus-badge" class="badge-pill tabular-nums" style="color: var(--ae-success);">Focus 0%</span>
+            </div>
+
+            <div id="efficiency-toggle-area" class="eff-toggle-area" title="Click to switch Donut / Metric Tiles">
+              <!-- Option B: Donut Ring -->
+              <div id="eff-donut-view" class="eff-donut-wrap">
+                <div class="eff-ring-box">
+                  <svg class="eff-svg" viewBox="0 0 72 72">
+                    <circle cx="36" cy="36" r="27" fill="none" stroke="var(--ae-border)" stroke-width="8"></circle>
+                    <circle id="eff-arc-edit" cx="36" cy="36" r="27" fill="none" stroke="var(--ae-success)" stroke-width="8"></circle>
+                    <circle id="eff-arc-render" cx="36" cy="36" r="27" fill="none" stroke="var(--ae-render)" stroke-width="8"></circle>
+                    <circle id="eff-arc-idle" cx="36" cy="36" r="27" fill="none" stroke="var(--ae-warning)" stroke-width="8"></circle>
+                  </svg>
+                  <div class="eff-ring-center">
+                    <span id="eff-center-pct" class="tabular-nums" style="font-size: 13px; font-weight: 700;">0%</span>
+                    <span style="font-size: 10px; color: var(--ae-muted);">Edit</span>
+                  </div>
+                </div>
+                <div class="eff-legend-rows tabular-nums">
+                  <div class="row-between">
+                    <span class="split-pill muted"><span class="mini-dot" style="background: var(--ae-success);"></span>Edit</span>
+                    <span id="eff-d-edit" style="font-weight: 600;">00h 00m (0%)</span>
+                  </div>
+                  <div class="row-between">
+                    <span class="split-pill muted"><span class="mini-dot" style="background: var(--ae-render);"></span>Render</span>
+                    <span id="eff-d-render" style="font-weight: 600;">00h 00m (0%)</span>
+                  </div>
+                  <div class="row-between">
+                    <span class="split-pill muted"><span class="mini-dot" style="background: var(--ae-warning);"></span>Idle</span>
+                    <span id="eff-d-idle" style="font-weight: 600;">00h 00m (0%)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option C: 3 Metric Tiles -->
+              <div id="eff-tiles-view" class="eff-tiles-grid hidden tabular-nums">
+                <div class="eff-tile" style="border-top-color: var(--ae-success);">
+                  <div class="muted">Edit</div>
+                  <div id="eff-t-edit-pct" class="eff-tile-pct">0%</div>
+                  <div id="eff-t-edit-hm" class="muted">00h 00m</div>
+                </div>
+                <div class="eff-tile" style="border-top-color: var(--ae-render);">
+                  <div class="muted">Render</div>
+                  <div id="eff-t-render-pct" class="eff-tile-pct">0%</div>
+                  <div id="eff-t-render-hm" class="muted">00h 00m</div>
+                </div>
+                <div class="eff-tile" style="border-top-color: var(--ae-warning);">
+                  <div class="muted">Idle</div>
+                  <div id="eff-t-idle-pct" class="eff-tile-pct">0%</div>
+                  <div id="eff-t-idle-hm" class="muted">00h 00m</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Share Horizontal Bars -->
+          <div class="chart-divider"></div>
+          <div class="row-between">
+            <span class="muted">Time by Project</span>
+            <span class="muted">Filtered Share</span>
+          </div>
+          <div id="proj-bars" class="proj-bars"></div>
+        </div>
+      </section>
+
       <section class="card">
         <div class="row-gap">
           <input id="project-search" type="text" class="text-input full-width" placeholder="Filter projects or tags..." />
@@ -319,6 +484,10 @@
           <span class="muted">Separate Render Queue time</span>
           <input id="opt-track-render" type="checkbox" checked />
         </label>
+        <label class="checkbox-row">
+          <span class="muted">Timeline fill wave animation</span>
+          <input id="opt-timeline-anim" type="checkbox" checked />
+        </label>
       </section>
 
       <!-- Idle & Break Sound -->
@@ -357,6 +526,30 @@
           <span class="muted">Pause timer while break modal is open</span>
           <input id="opt-pause-on-break" type="checkbox" checked />
         </label>
+        <label class="checkbox-row">
+          <span class="muted">Show daily wellness routine</span>
+          <input id="opt-routine-enabled" type="checkbox" checked />
+        </label>
+        <div class="row-between">
+          <span class="muted">Targets (Stretch / Water / Eye):</span>
+          <div class="row-gap">
+            <input id="opt-target-stretch" type="number" min="1" max="20" value="3" class="text-input num-sm tabular-nums" title="Stretch daily target" />
+            <input id="opt-target-water" type="number" min="1" max="20" value="6" class="text-input num-sm tabular-nums" title="Water daily target" />
+            <input id="opt-target-eye" type="number" min="1" max="20" value="6" class="text-input num-sm tabular-nums" title="Eye rest daily target" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Data & Cache Storage -->
+      <section class="card">
+        <span class="card-title">Data &amp; Cache Storage</span>
+        <div id="data-dir-path" class="muted truncate" title="Current storage folder">%APPDATA%\Frame_Time</div>
+        <div class="row-gap" style="flex-wrap: wrap;">
+          <button id="choose-data-dir-btn" type="button" class="btn-sm btn-ghost">Browse...</button>
+          <button id="open-data-dir-btn" type="button" class="btn-sm btn-ghost">Open</button>
+          <button id="reset-data-dir-btn" type="button" class="btn-sm btn-ghost">Default</button>
+        </div>
+        <div id="data-dir-feedback" class="feedback-text hidden" style="text-align: left;"></div>
       </section>
 
       <!-- Version & Updates -->
@@ -395,12 +588,19 @@
       </div>
 
       <div class="modal-tips">
-        <div style="font-weight: 600; color: var(--ae-text);">Quick 2-Minute Reset:</div>
-        <ul>
-          <li>Stand up &amp; stretch your shoulders, neck, and wrists</li>
-          <li>Drink a glass of water</li>
-          <li>Look at something 6 meters away for 20 seconds</li>
-        </ul>
+        <div style="font-weight: 600; color: var(--ae-text); margin-bottom: 6px;">Quick 2-Minute Routine:</div>
+        <label class="modal-check-row">
+          <input id="modal-chk-stretch" type="checkbox" data-routine="stretch" />
+          <span>Stand up &amp; stretch (<strong id="modal-cnt-stretch" class="tabular-nums">0/3</strong>)</span>
+        </label>
+        <label class="modal-check-row">
+          <input id="modal-chk-water" type="checkbox" data-routine="water" />
+          <span>Drink a glass of water (<strong id="modal-cnt-water" class="tabular-nums">0/6</strong>)</span>
+        </label>
+        <label class="modal-check-row">
+          <input id="modal-chk-eye" type="checkbox" data-routine="eye" />
+          <span>20-20-20 eye rest (<strong id="modal-cnt-eye" class="tabular-nums">0/6</strong>)</span>
+        </label>
       </div>
 
       <div class="row-between" style="font-size: 12px;">

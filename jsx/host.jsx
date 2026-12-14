@@ -23,12 +23,119 @@ function FRAME_TIME_escapeStr(str) {
     return "\"" + out + "\"";
 }
 
-function FRAME_TIME_getDataFile() {
+function FRAME_TIME_getDefaultFolder() {
     var folder = new Folder(Folder.userData.fsName + "/Frame_Time");
     if (!folder.exists) {
         folder.create();
     }
-    return new File(folder.fsName + "/data.json");
+    return folder;
+}
+
+function FRAME_TIME_getConfigFile() {
+    return new File(FRAME_TIME_getDefaultFolder().fsName + "/storage_path.txt");
+}
+
+function FRAME_TIME_getDataDir() {
+    try {
+        var cfg = FRAME_TIME_getConfigFile();
+        if (cfg.exists) {
+            cfg.encoding = "UTF-8";
+            if (cfg.open("r")) {
+                var customPath = cfg.read().replace(/^\s+|\s+$/g, "");
+                cfg.close();
+                if (customPath.length > 0) {
+                    var customFolder = new Folder(customPath);
+                    if (!customFolder.exists) {
+                        customFolder.create();
+                    }
+                    if (customFolder.exists) {
+                        return customFolder.fsName;
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+    return FRAME_TIME_getDefaultFolder().fsName;
+}
+
+function FRAME_TIME_getDataFile() {
+    return new File(FRAME_TIME_getDataDir() + "/data.json");
+}
+
+function FRAME_TIME_chooseDataDir() {
+    try {
+        var currentDir = FRAME_TIME_getDataDir();
+        var picked = Folder.selectDialog("Select folder for Frame Time data & cache");
+        if (!picked) {
+            return "{\"ok\":false,\"cancelled\":true}";
+        }
+        var targetFolder = new Folder(picked.fsName);
+        if (!targetFolder.exists) {
+            targetFolder.create();
+        }
+        var targetData = new File(targetFolder.fsName + "/data.json");
+        var hasExisting = targetData.exists && targetData.length > 2;
+
+        if (!hasExisting) {
+            var oldData = new File(currentDir + "/data.json");
+            if (oldData.exists) {
+                oldData.copy(targetData.fsName);
+            }
+        }
+
+        var cfg = FRAME_TIME_getConfigFile();
+        cfg.encoding = "UTF-8";
+        if (cfg.open("w")) {
+            cfg.write(targetFolder.fsName);
+            cfg.close();
+        }
+
+        return "{\"ok\":true,\"path\":" + FRAME_TIME_escapeStr(targetFolder.fsName) + ",\"hasExisting\":" + (hasExisting ? "true" : "false") + "}";
+    } catch (err) {
+        return "{\"ok\":false,\"error\":" + FRAME_TIME_escapeStr(err.toString()) + "}";
+    }
+}
+
+function FRAME_TIME_resetDataDir() {
+    try {
+        var oldData = FRAME_TIME_getDataFile();
+        var oldContent = "";
+        if (oldData.exists) {
+            oldData.encoding = "UTF-8";
+            if (oldData.open("r")) {
+                oldContent = oldData.read();
+                oldData.close();
+            }
+        }
+        var cfg = FRAME_TIME_getConfigFile();
+        if (cfg.exists) {
+            cfg.remove();
+        }
+        var defFile = FRAME_TIME_getDataFile();
+        if (!defFile.exists && oldContent.length > 2) {
+            defFile.encoding = "UTF-8";
+            if (defFile.open("w")) {
+                defFile.write(oldContent);
+                defFile.close();
+            }
+        }
+        return FRAME_TIME_getDataDir();
+    } catch (err) {
+        return FRAME_TIME_getDefaultFolder().fsName;
+    }
+}
+
+function FRAME_TIME_openDataDir() {
+    try {
+        var folder = new Folder(FRAME_TIME_getDataDir());
+        if (!folder.exists) {
+            folder.create();
+        }
+        folder.execute();
+        return "true";
+    } catch (err) {
+        return "false";
+    }
 }
 
 function FRAME_TIME_getSnapshot() {
