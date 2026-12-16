@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06070d" />
+  <title>Frame Time — After Effects Time Tracker &amp; Break Companion</title>
+  <meta name="description" content="A lightweight, 100% offline Adobe After Effects CEP extension that tracks Active Edit vs. Render Queue time, visualizes your Daily Goal Timeline, and guards your focus." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Adaptive Navbar -->
+  <header id="site-nav" class="site-nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-lockup" aria-label="Frame Time Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+        </span>
+        <span class="brand-name">Frame Time</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workflow">Workflow</a>
+        <a href="#themes">Themes</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#install">Install <span class="nav-pill">v1.0.2</span></a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/SleepyNicko/frame-time" target="_blank" rel="noopener" class="nav-ghost-link">GitHub</a>
+        <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-primary btn-sm" download>
+          Download ZIP
+        </a>
+        <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer" hidden>
+      <a href="#workflow">Workflow</a>
+      <a href="#themes">Themes</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#install">Install &amp; Download</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/SleepyNicko/frame-time" target="_blank" rel="noopener">GitHub Repository ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO (Obsidian Dark + AE Blue / Render Purple Radial Glow) -->
+    <section class="hero-section">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-container">
+        <div class="hero-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>AFTER EFFECTS CEP EXTENSION · V1.0.2</span>
+        </div>
+
+        <h1 class="hero-title">
+          Track Every Frame<br />
+          Own Your Hours<span class="brand-dot" aria-hidden="true"></span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A 100% offline After Effects panel that starts timing automatically, separates active editing from Render Queue hours, and reminds you to stretch and hydrate.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-primary btn-lg" download>
+            Download Frame Time v1.0.2
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </a>
+          <a href="#install" class="btn btn-outline-light btn-lg">How to Install</a>
+        </div>
+
+        <div class="hero-trust-bar">
+          <span class="trust-label">COMPATIBILITY &amp; STACK</span>
+          <div class="trust-items">
+            <span>After Effects CC 2017–2026</span>
+            <span>Windows 1-Click Installer</span>
+            <span>macOS CEP Ready</span>
+            <span>Zero Telemetry</span>
+            <span>MIT Open Source</span>
+          </div>
+        </div>
+
+        <!-- Hero Floating White Dashboard + Overlapping Rolling Timecode Odometer -->
+        <div class="hero-stage">
+          <!-- Floating Rolling Timecode Odometer -->
+          <div class="odometer-badge" aria-label="Live active timecode preview">
+            <div class="odometer-digits tabular-nums" id="hero-odometer">
+              <span class="odo-col"><span class="odo-reel">0</span></span>
+              <span class="odo-col"><span class="odo-reel">4</span></span>
+              <span class="odo-sep">:</span>
+              <span class="odo-col"><span class="odo-reel">2</span></span>
+              <span class="odo-col"><span class="odo-reel">8</span></span>
+              <span class="odo-sep">:</span>
+              <span class="odo-col"><span class="odo-reel">1</span></span>
+              <span class="odo-col"><span class="odo-reel">9</span></span>
+            </div>
+            <div class="odometer-meta">
+              <span class="odo-live-dot"></span>
+              <span>ACTIVE SESSION</span>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-card-top">
+              <div class="hero-card-tabs">
+                <span class="hc-tab active">Project Summary</span>
+                <span class="hc-tab">Daily Timeline</span>
+              </div>
+              <span class="hc-status-pill">
+                <span class="hc-dot"></span>
+                CTI Scrubbing Detected
+              </span>
+            </div>
+
+            <div class="hero-kpi-grid tabular-nums">
+              <div class="hero-kpi">
+                <span class="kpi-label">Active Editing</span>
+                <strong class="kpi-value" id="hero-edit-val">03h 14m</strong>
+                <span class="kpi-bar bar-edit"></span>
+              </div>
+              <div class="hero-kpi">
+                <span class="kpi-label">Render Queue</span>
+                <strong class="kpi-value" id="hero-render-val">00h 52m</strong>
+                <span class="kpi-bar bar-render"></span>
+              </div>
+              <div class="hero-kpi">
+                <span class="kpi-label">Idle Filtered</span>
+                <strong class="kpi-value" id="hero-idle-val">00h 22m</strong>
+                <span class="kpi-bar bar-idle"></span>
+              </div>
+              <div class="hero-kpi total">
+                <span class="kpi-label">Daily Goal (8h)</span>
+                <strong class="kpi-value text-blue" id="hero-goal-val">54%</strong>
+                <span class="kpi-bar bar-blue"></span>
+              </div>
+            </div>
+
+            <div class="hero-proj-table">
+              <div class="proj-row-item row-edit">
+                <div class="proj-row-left">
+                  <span class="proj-name">Brand_Launch_Reel_v09.aep</span>
+                  <span class="proj-tag">Client · Motion</span>
+                </div>
+                <div class="proj-row-right tabular-nums">
+                  <span class="proj-badge edit">Active</span>
+                  <strong>02h 41m</strong>
+                </div>
+              </div>
+              <div class="proj-row-item row-render">
+                <div class="proj-row-left">
+                  <span class="proj-name">Title_Sequence_4K_ProRes.aep</span>
+                  <span class="proj-tag">Render Queue</span>
+                </div>
+                <div class="proj-row-right tabular-nums">
+                  <span class="proj-badge render">Rendering</span>
+                  <strong>00h 52m</strong>
+                </div>
+              </div>
+              <div class="proj-row-item row-idle">
+                <div class="proj-row-left">
+                  <span class="proj-name">Untitled Project → Saved (Ctrl+S)</span>
+                  <span class="proj-tag">Auto-Carried</span>
+                </div>
+                <div class="proj-row-right tabular-nums">
+                  <span class="proj-badge blue">Synced</span>
+                  <strong>00h 33m</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THREE PILLARS (Pure White Contrast) -->
+    <section class="section-white pillars-section">
+      <div class="container">
+        <div class="center-head">
+          <div class="award-pill">
+            <span class="pill-tag">CEP 7–15</span>
+            <span>Native After Effects panel · Built for motion designers</span>
+          </div>
+          <h2 class="section-title">Why motion artists drop manual timers for Frame Time</h2>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon icon-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <h3>Starts before you hit Save.</h3>
+            <p>Opens with After Effects and counts <code>Untitled</code> explorations right away—then seamlessly transfers that logged time when you press <code>Ctrl + S</code>.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon icon-purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <h3>Edit vs. Render Queue split.</h3>
+            <p>Knows when you’re scrubbing the timeline versus waiting on an overnight render—so render hours never inflate edit effort or trigger break alarms.</p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon icon-green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>100% offline &amp; yours.</h3>
+            <p>No accounts, no browser tabs, no cloud subscriptions. Logs save every 10 seconds to your local <code>%APPDATA%\Frame_Time</code> or any custom folder.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 4-STEP WORKFLOW (50/50 Split + Auto-Cycling Progress Bar) -->
+    <section id="workflow" class="section-white workflow-section">
+      <div class="container">
+        <div class="split-header">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2 class="section-title">Everything your studio day needs.<br />Nothing to slow AE down.</h2>
+        </div>
+
+        <div class="workflow-grid">
+          <!-- Left: Pastel Flow Canvas -->
+          <div class="workflow-canvas">
+            <!-- Panel 01 -->
+            <div class="wf-visual active" data-step-panel="0">
+              <div class="wf-node">
+                <span class="wf-chip blue">NEW PROJECT</span>
+                <div class="wf-node-title">Untitled Project</div>
+                <div class="wf-node-sub tabular-nums">Timer auto-started · 00:18:42</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node highlight-blue">
+                <span class="wf-chip green">CTRL + S DETECTED</span>
+                <div class="wf-node-title">Client_Spot_Final.aep</div>
+                <div class="wf-node-sub">18m 42s seamlessly carried over</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node">
+                <span class="wf-chip">AUTO-SAVE</span>
+                <div class="wf-node-title">Written to data.json</div>
+                <div class="wf-node-sub">Crash-safe 10s local persistence</div>
+              </div>
+            </div>
+
+            <!-- Panel 02 -->
+            <div class="wf-visual" data-step-panel="1">
+              <div class="wf-node">
+                <span class="wf-chip green">CTI &amp; LAYER ACTIVITY</span>
+                <div class="wf-node-title">Active Editing Tracked</div>
+                <div class="wf-node-sub">Continuous counting while dragging CTI</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node highlight-purple">
+                <span class="wf-chip purple">RENDER QUEUE ACTIVE</span>
+                <div class="wf-node-title">Switched to Render Timer</div>
+                <div class="wf-node-sub">Break alarms silenced automatically</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node">
+                <span class="wf-chip amber">IDLE AUTO-PAUSE</span>
+                <div class="wf-node-title">Stepped Away · 5m Threshold</div>
+                <div class="wf-node-sub">Idle minutes logged separately</div>
+              </div>
+            </div>
+
+            <!-- Panel 03 -->
+            <div class="wf-visual" data-step-panel="2">
+              <div class="wf-node">
+                <span class="wf-chip blue">DAILY GOAL TIMELINE</span>
+                <div class="wf-node-title">8h Target · Live Playhead</div>
+                <div class="wf-timeline-mini">
+                  <span class="seg-edit" style="width: 48%"></span>
+                  <span class="seg-render" style="width: 18%"></span>
+                  <span class="seg-idle" style="width: 8%"></span>
+                </div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node highlight-blue">
+                <span class="wf-chip purple">WEBAUDIO CHIME</span>
+                <div class="wf-node-title">30m / 45m / 60m Break Alert</div>
+                <div class="wf-node-sub">Soft Bell · Warm Marimba · Zen Chord</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node">
+                <span class="wf-chip green">WELLNESS ROUTINE</span>
+                <div class="wf-node-title">Stretch 2/3 · Water 5/6 · Eye 4/6</div>
+                <div class="wf-node-sub">Non-blocking modal or 5m snooze</div>
+              </div>
+            </div>
+
+            <!-- Panel 04 -->
+            <div class="wf-visual" data-step-panel="3">
+              <div class="wf-node">
+                <span class="wf-chip blue">WEEKLY &amp; MONTHLY CHARTS</span>
+                <div class="wf-node-title">Hours × Days + 30-Day Heatmap</div>
+                <div class="wf-bars-mini">
+                  <span style="height: 45%"></span>
+                  <span style="height: 75%"></span>
+                  <span style="height: 92%"></span>
+                  <span style="height: 60%"></span>
+                  <span style="height: 84%"></span>
+                  <span style="height: 35%"></span>
+                  <span style="height: 70%"></span>
+                </div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node highlight-purple">
+                <span class="wf-chip purple">EFFICIENCY DRILL-DOWN</span>
+                <div class="wf-node-title">Donut Ring ↔ Metric Tiles</div>
+                <div class="wf-node-sub">Inspect Focus % on any clicked day</div>
+              </div>
+              <div class="wf-arrow" aria-hidden="true">↓</div>
+              <div class="wf-node">
+                <span class="wf-chip green">1-CLICK EXPORT</span>
+                <div class="wf-node-title">UTF-8 CSV Timesheet</div>
+                <div class="wf-node-sub">Filter by Today, This Week, or Tags</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Numbered Auto-Cycling Steps -->
+          <div class="workflow-steps" role="tablist" aria-label="Frame Time workflow steps">
+            <button type="button" class="wf-step active" data-step="0" role="tab" aria-selected="true">
+              <div class="wf-step-head">
+                <span class="wf-num">01</span>
+                <span class="wf-title">Zero-Friction Start</span>
+              </div>
+              <p class="wf-desc">Starts timing the second After Effects opens—even on unsaved <code>Untitled</code> comps—and carries accumulated hours over on your first <code>Ctrl + S</code>.</p>
+              <span class="wf-progress"></span>
+            </button>
+
+            <button type="button" class="wf-step" data-step="1" role="tab" aria-selected="false">
+              <div class="wf-step-head">
+                <span class="wf-num">02</span>
+                <span class="wf-title">Edit, Render &amp; Idle Separation</span>
+              </div>
+              <p class="wf-desc">Watches comp edits and timeline scrubbing, isolates <code>Render Queue</code> time into its own bucket, and pauses when you step away.</p>
+              <span class="wf-progress"></span>
+            </button>
+
+            <button type="button" class="wf-step" data-step="2" role="tab" aria-selected="false">
+              <div class="wf-step-head">
+                <span class="wf-num">03</span>
+                <span class="wf-title">Daily Goal Timeline &amp; Breaks</span>
+              </div>
+              <p class="wf-desc">Set a 4h–16h daily target with a live playhead, pencil edit mode for manual adjustments, and built-in WebAudio break chimes.</p>
+              <span class="wf-progress"></span>
+            </button>
+
+            <button type="button" class="wf-step" data-step="3" role="tab" aria-selected="false">
+              <div class="wf-step-head">
+                <span class="wf-num">04</span>
+                <span class="wf-title">Visual Analytics &amp; CSV Reports</span>
+              </div>
+              <p class="wf-desc">Switch between Weekly Stacked Bars and Monthly Heatmaps, click any day for Donut efficiency stats, and export clean UTF-8 CSVs.</p>
+              <span class="wf-progress"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CHECKERBOARD 1: THEMES & MINI WIDGET (White Left / Vibrant AE Blue Right) -->
+    <section id="themes" class="checker-section">
+      <div class="checker-grid">
+        <div class="checker-copy checker-light">
+          <span class="eyebrow">ADAPTIVE WORKSPACE</span>
+          <h2 class="section-title">Dock it wide, shrink it to a strip, or match your rig.</h2>
+          <ul class="highlight-bullets">
+            <li class="hb-blue">6 built-in themes (<code>AE Classic</code>, <code>Crimson Pro</code>, <code>Emerald Focus</code>, <code>Sunset Gold</code>, <code>Neon Violet</code>, <code>OLED Cyan</code>) + custom color picker</li>
+            <li class="hb-purple">Responsive Mini Widget &amp; horizontal toolbar strip when docked narrow</li>
+            <li class="hb-green">2-step Reset protection, optional <code>Lap</code> splits &amp; collapsible cards</li>
+            <li class="hb-blue">Optional GPU fill-wave animation on the daily goal timeline</li>
+          </ul>
+          <a href="#install" class="text-link">Get the extension →</a>
+        </div>
+
+        <div class="checker-stage stage-blue">
+          <div id="live-panel-preview" class="panel-mockup" data-theme="ae-blue">
+            <div class="pm-header">
+              <div class="pm-brand">
+                <span class="pm-dot"></span>
+                <span>Frame Time</span>
+              </div>
+              <span class="pm-badge">Active</span>
+            </div>
+
+            <div class="pm-card">
+              <div class="pm-proj-row">
+                <span class="pm-muted">Current Project</span>
+                <span class="pm-pill">Saved</span>
+              </div>
+              <div class="pm-proj-name">Reel_Motion_v04.aep</div>
+              <div class="pm-clock tabular-nums">01:42:08</div>
+              <div class="pm-splits tabular-nums">
+                <span><i style="background:#22c55e"></i>Edit 01:18:10</span>
+                <span><i style="background:#a855f7"></i>Render 00:19:40</span>
+                <span><i style="background:#f59e0b"></i>Idle 00:04:18</span>
+              </div>
+            </div>
+
+            <div class="pm-theme-bar" role="group" aria-label="Preview Frame Time themes">
+              <button type="button" class="theme-chip active" data-preview-theme="ae-blue" style="--chip:#2d8ceb">AE Classic</button>
+              <button type="button" class="theme-chip" data-preview-theme="crimson" style="--chip:#ef4444">Crimson</button>
+              <button type="button" class="theme-chip" data-preview-theme="emerald" style="--chip:#10b981">Emerald</button>
+              <button type="button" class="theme-chip" data-preview-theme="amber" style="--chip:#f59e0b">Gold</button>
+              <button type="button" class="theme-chip" data-preview-theme="violet" style="--chip:#8b5cf6">Violet</button>
+              <button type="button" class="theme-chip" data-preview-theme="obsidian" style="--chip:#06b6d4">OLED</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHECKERBOARD 2: ANALYTICS & WELLNESS (Soft Lavender Left / White Right) -->
+    <section id="analytics" class="checker-section">
+      <div class="checker-grid">
+        <div class="checker-stage stage-lavender">
+          <div class="analytics-stack">
+            <div class="mini-kpi-strip tabular-nums">
+              <div class="mk-box">
+                <span>WEEK TOTAL</span>
+                <strong>36h 40m</strong>
+              </div>
+              <div class="mk-box">
+                <span>FOCUS SCORE</span>
+                <strong class="text-green">84%</strong>
+              </div>
+              <div class="mk-box">
+                <span>BREAKS LOGGED</span>
+                <strong class="text-purple">11 / 12</strong>
+              </div>
+            </div>
+
+            <div class="donut-card">
+              <div class="donut-ring-wrap">
+                <svg class="donut-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#e5e7eb" stroke-width="11"/>
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#22c55e" stroke-width="11" stroke-dasharray="186 239" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#a855f7" stroke-width="11" stroke-dasharray="34 239" stroke-dashoffset="-186" transform="rotate(-90 50 50)"/>
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="11" stroke-dasharray="19 239" stroke-dashoffset="-220" transform="rotate(-90 50 50)"/>
+                </svg>
+                <div class="donut-center tabular-nums">
+                  <strong>78%</strong>
+                  <span>Edit</span>
+                </div>
+              </div>
+              <div class="donut-legend tabular-nums">
+                <div class="dl-row"><span><i class="dot-edit"></i>Active Edit</span><strong>28h 36m</strong></div>
+                <div class="dl-row"><span><i class="dot-render"></i>Render Queue</span><strong>05h 12m</strong></div>
+                <div class="dl-row"><span><i class="dot-idle"></i>Idle Time</span><strong>02h 52m</strong></div>
+              </div>
+            </div>
+
+            <div class="routine-card">
+              <span class="rc-title">DAILY WELLNESS ROUTINE</span>
+              <div class="rc-pills tabular-nums">
+                <span class="rc-pill done">Stretch 3/3 ✓</span>
+                <span class="rc-pill active">Water 4/6</span>
+                <span class="rc-pill">Eye Rest 5/6</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="checker-copy checker-light">
+          <span class="eyebrow">ANALYTICS &amp; WELLNESS</span>
+          <h2 class="section-title">Spot bottlenecks. Protect your eyes and posture.</h2>
+          <ul class="highlight-bullets">
+            <li class="hb-purple">Weekly stacked bar charts &amp; 30-day intensity Heatmap calendar</li>
+            <li class="hb-green">Click any calendar day to inspect Active / Render / Idle efficiency</li>
+            <li class="hb-amber">Tag projects, filter by <code>All Time</code> / <code>This Week</code> / <code>Today</code>, and export CSV</li>
+            <li class="hb-blue">Offline WebAudio break alarms that auto-pause while you stretch</li>
+          </ul>
+          <a href="#faq" class="text-link">Read technical FAQ →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5b. INSIDE AFTER EFFECTS (Real Workspace Screenshots + Lightbox) -->
+    <section id="screenshots" class="section-white screenshots-section">
+      <div class="container">
+        <div class="shots-head">
+          <div>
+            <span class="eyebrow">INSIDE AFTER EFFECTS</span>
+            <h2 class="section-title">Built to dock cleanly beside your timeline.</h2>
+            <p class="shots-sub">See how Frame Time fits full workspaces, multi-layer compositions, or compact Mini Widget strips.</p>
+          </div>
+          <div class="shot-tabs" role="tablist" aria-label="After Effects workspace screenshots">
+            <button type="button" class="shot-tab active" data-shot="0" role="tab" aria-selected="true">01 · Full Docked Panel</button>
+            <button type="button" class="shot-tab" data-shot="1" role="tab" aria-selected="false">02 · Workspace + Timeline</button>
+            <button type="button" class="shot-tab" data-shot="2" role="tab" aria-selected="false">03 · Mini Widget (Crimson)</button>
+          </div>
+        </div>
+
+        <div class="shot-frame">
+          <div class="shot-frame-bar">
+            <span class="shot-frame-title">
+              <span class="shot-live-dot" aria-hidden="true"></span>
+              <span id="shot-label">AE Classic · Left Docked Panel</span>
+            </span>
+            <button id="shot-zoom-btn" type="button" class="shot-zoom-btn">Zoom full size ↗</button>
+          </div>
+
+          <div class="shot-stage">
+            <img id="shot-main-img" src="assets/ae-panel-full.png" alt="Frame Time docked inside Adobe After Effects" loading="lazy" />
+          </div>
+
+          <div class="shot-frame-foot">
+            <p id="shot-caption">Full panel docked on the left showing Session clock, Edit/Render/Idle breakdown, Daily Goal Timeline, and Break &amp; Hydration Alarm.</p>
+            <span id="shot-meta" class="mono">Theme: AE Classic (#2d8ceb)</span>
+          </div>
+        </div>
+
+        <div class="shot-thumbs">
+          <button type="button" class="shot-thumb active" data-shot="0">
+            <img src="assets/ae-panel-full.png" alt="Full Panel View thumbnail" loading="lazy" />
+            <div>
+              <strong>Full Panel View</strong>
+              <span>Timer + Timeline + Break Routine</span>
+            </div>
+          </button>
+          <button type="button" class="shot-thumb" data-shot="1">
+            <img src="assets/ae-workspace-timeline.png" alt="Docked in Comp Workspace thumbnail" loading="lazy" />
+            <div>
+              <strong>Docked in Comp Workspace</strong>
+              <span>Alongside Effects &amp; multi-layer timeline</span>
+            </div>
+          </button>
+          <button type="button" class="shot-thumb" data-shot="2">
+            <img src="assets/ae-mini-widget.png" alt="Mini Widget Mode thumbnail" loading="lazy" />
+            <div>
+              <strong>Mini Widget Mode</strong>
+              <span>Compact strip + Crimson Pro theme</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DARK METRICS BAND -->
+    <section class="stats-banner">
+      <div class="container">
+        <span class="eyebrow eyebrow-light">ENGINEERED FOR SPEED</span>
+        <div class="stats-grid tabular-nums">
+          <div class="stat-item">
+            <strong class="stat-num" data-count-to="6">6</strong>
+            <span>Preset AE themes + picker</span>
+          </div>
+          <div class="stat-item">
+            <strong class="stat-num" data-count-to="10" data-suffix="s">10s</strong>
+            <span>Crash-safe local auto-save</span>
+          </div>
+          <div class="stat-item">
+            <strong class="stat-num" data-count-to="3">3</strong>
+            <span>Built-in WebAudio chimes</span>
+          </div>
+          <div class="stat-item">
+            <strong class="stat-num" data-count-to="0">0</strong>
+            <span>Cloud trackers or telemetry</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PITCH-BLACK DOWNLOAD & INSTALL SECTION -->
+    <section id="install" class="install-section">
+      <div class="container install-grid">
+        <div class="install-intro">
+          <span class="eyebrow eyebrow-light">DOWNLOAD &amp; INSTALL</span>
+          <h2 class="section-title text-white">Free forever.<br />No account required.</h2>
+          <p class="install-lead">
+            Frame Time is MIT-licensed and runs completely inside Adobe After Effects. Download the package, run the installer once, and dock the panel in your workspace.
+          </p>
+          <button id="open-compare-btn" type="button" class="compare-trigger">
+            Compare vs. cloud trackers →
+          </button>
+
+          <div class="install-quick-note">
+            <strong>After installing:</strong> Restart After Effects, open
+            <code>Window → Extensions → Frame Time</code>, and save your workspace so it launches with every session.
+          </div>
+        </div>
+
+        <div class="install-cards">
+          <!-- Card 1: Vibrant AE Blue Windows Card -->
+          <div class="dl-card dl-card-blue">
+            <div class="dl-card-head">
+              <span class="dl-badge">RECOMMENDED · WINDOWS</span>
+              <h3>1-Click GUI Installer</h3>
+              <p>Auto-detects your After Effects installation folder, deploys CEP files, and configures <code>PlayerDebugMode</code>.</p>
+            </div>
+            <ol class="dl-steps">
+              <li>Download &amp; extract <code>frame-time.zip</code></li>
+              <li>Double-click <code>Install-Frame-Time.bat</code></li>
+              <li>Click <strong>Install</strong> &amp; restart After Effects</li>
+            </ol>
+            <div class="dl-actions">
+              <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-white btn-full" download>
+                Download v1.0.2 (.zip)
+              </a>
+              <a href="https://github.com/SleepyNicko/frame-time/releases/latest" target="_blank" rel="noopener" class="dl-sub-link">
+                View GitHub Releases ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 2: Crisp White macOS Card -->
+          <div class="dl-card dl-card-white">
+            <div class="dl-card-head">
+              <span class="dl-badge dark">MACOS · CEP MANUAL</span>
+              <h3>Manual Extension Setup</h3>
+              <p>Drop the <code>frame-time</code> folder into Adobe’s local CEP extensions directory and enable debug mode once.</p>
+            </div>
+            <div class="code-box">
+              <code>~/Library/Application Support/Adobe/CEP/extensions/frame-time</code>
+              <button type="button" class="copy-btn" data-copy="defaults write com.adobe.CSXS.12 PlayerDebugMode 1">Copy CSXS Cmd</button>
+            </div>
+            <ol class="dl-steps dark">
+              <li>Copy folder to the CEP extensions path</li>
+              <li>Run <code>PlayerDebugMode 1</code> in Terminal</li>
+              <li>Open <code>Window → Extensions → Frame Time</code></li>
+            </ol>
+            <div class="dl-actions">
+              <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-primary btn-full" download>
+                Download ZIP for macOS
+              </a>
+              <a href="https://github.com/SleepyNicko/frame-time#macos-manual-install" target="_blank" rel="noopener" class="dl-sub-link dark">
+                Full macOS guide ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PILL-FILTERED FAQ -->
+    <section id="faq" class="faq-section">
+      <div class="container faq-grid">
+        <div class="faq-sidebar">
+          <span class="eyebrow">FREQUENTLY ASKED</span>
+          <h2 class="section-title">Questions, answered cleanly.</h2>
+          <div class="faq-cats" role="tablist" aria-label="FAQ categories">
+            <button type="button" class="faq-cat active" data-faq-cat="setup">Installation &amp; AE</button>
+            <button type="button" class="faq-cat" data-faq-cat="tracking">Tracking &amp; Render</button>
+            <button type="button" class="faq-cat" data-faq-cat="privacy">Offline &amp; Privacy</button>
+            <button type="button" class="faq-cat" data-faq-cat="export">Customization &amp; CSV</button>
+          </div>
+        </div>
+
+        <div id="faq-list" class="faq-list">
+          <!-- Populated cleanly via JS or static fallback -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL GRADIENT CTA BAND -->
+    <section class="final-cta">
+      <div class="container final-cta-inner">
+        <h2 class="final-title">Know exactly where your timeline hours go.</h2>
+        <p class="final-sub">Lightweight, open-source, and tailored for After Effects artists.</p>
+        <div class="final-btn-row">
+          <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-white btn-lg" download>
+            Download Frame Time v1.0.2
+          </a>
+          <a href="https://github.com/SleepyNicko/frame-time" target="_blank" rel="noopener" class="btn btn-outline-light btn-lg">
+            Star on GitHub ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand-lockup">
+          <span class="brand-mark mono" aria-hidden="true">FT</span>
+          <span class="brand-name">Frame Time</span>
+        </div>
+        <p>Offline After Effects time tracker &amp; break companion by Sleepy Nicko. MIT License © 2026.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div>
+          <h4>Product</h4>
+          <a href="#workflow">Workflow</a>
+          <a href="#themes">Themes &amp; Mini Mode</a>
+          <a href="#analytics">Charts &amp; Wellness</a>
+          <a href="#install">Download v1.0.2</a>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <a href="https://github.com/SleepyNicko/frame-time" target="_blank" rel="noopener">GitHub Repository</a>
+          <a href="https://github.com/SleepyNicko/frame-time/releases/latest" target="_blank" rel="noopener">Latest Release</a>
+          <a href="https://github.com/SleepyNicko/frame-time/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPARISON MODAL -->
+  <div id="compare-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="compare-title">
+    <div class="modal-card">
+      <button id="close-compare-btn" type="button" class="modal-close" aria-label="Close comparison">×</button>
+      <h3 id="compare-title">Why a native AE extension?</h3>
+      <p class="modal-sub">How Frame Time compares to generic cloud time trackers.</p>
+
+      <div class="compare-rows">
+        <div class="cmp-row cmp-highlight">
+          <div>
+            <strong>Frame Time (v1.0.2)</strong>
+            <span>Native AE CEP · 100% Offline · Auto-splits Render Queue</span>
+          </div>
+          <strong class="text-blue">Free / MIT</strong>
+        </div>
+        <div class="cmp-row">
+          <div>
+            <strong>Cloud Trackers (Toggl / Harvest)</strong>
+            <span>Manual start/stop · No Render Queue detection · Monthly fee</span>
+          </div>
+          <span>$9–$18 / mo</span>
+        </div>
+        <div class="cmp-row">
+          <div>
+            <strong>Manual Spreadsheets</strong>
+            <span>Easy to forget · Mixes idle gaps with active comp editing</span>
+          </div>
+          <span>Guesswork</span>
+        </div>
+      </div>
+
+      <a href="https://github.com/SleepyNicko/frame-time/archive/refs/heads/main.zip" class="btn btn-primary btn-full" download>
+        Download Frame Time Free
+      </a>
+    </div>
+  </div>
+
+  <!-- SCREENSHOT LIGHTBOX MODAL -->
+  <div id="shot-lightbox" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Expanded After Effects screenshot">
+    <div class="lightbox-card">
+      <button id="close-lightbox-btn" type="button" class="lightbox-close" aria-label="Close screenshot preview">×</button>
+      <img id="shot-lightbox-img" src="assets/ae-panel-full.png" alt="Expanded After Effects screenshot" />
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
