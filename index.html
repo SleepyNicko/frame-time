@@ -258,6 +258,14 @@
         <div id="projects-chart-body" class="chart-body">
           <!-- WEEK VIEW: XY Axis Hours x Days Stacked Project Bar Chart -->
           <div id="week-view-box" class="chart-view-box">
+            <div class="row-between">
+              <div class="row-gap">
+                <button id="week-prev-btn" type="button" class="btn-xs-sq" title="Previous week" aria-label="Previous week">‹</button>
+                <span id="week-range-label" class="card-title tabular-nums">Last 7 Days</span>
+                <button id="week-next-btn" type="button" class="btn-xs-sq" title="Next week" aria-label="Next week" disabled>›</button>
+              </div>
+              <button id="week-today-btn" type="button" class="badge-pill hidden" style="cursor: pointer;" title="Back to current week">Current</button>
+            </div>
             <div class="xy-chart-wrap">
               <div id="xy-yaxis" class="xy-yaxis tabular-nums">
                 <span>8h</span><span>6h</span><span>4h</span><span>2h</span><span>0h</span>
@@ -527,6 +535,10 @@
           <input id="opt-pause-on-break" type="checkbox" checked />
         </label>
         <label class="checkbox-row">
+          <span class="muted">Auto-resume if work continues during break</span>
+          <input id="opt-auto-resume-break" type="checkbox" checked />
+        </label>
+        <label class="checkbox-row">
           <span class="muted">Show daily wellness routine</span>
           <input id="opt-routine-enabled" type="checkbox" checked />
         </label>
@@ -556,7 +568,7 @@
       <section class="card">
         <div class="row-between">
           <span class="card-title">Version &amp; Updates</span>
-          <span id="current-version-badge" class="badge-pill tabular-nums">v1.0.0</span>
+          <span id="current-version-badge" class="badge-pill tabular-nums">v1.0.3</span>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -569,7 +581,7 @@
           <button id="download-update-btn" type="button" class="btn-sm btn-accent hidden">Download Update</button>
         </div>
 
-        <div id="update-status-text" class="muted">Up to date (local package v1.0.0).</div>
+        <div id="update-status-text" class="muted">Up to date (local package v1.0.3).</div>
       </section>
     </main>
 

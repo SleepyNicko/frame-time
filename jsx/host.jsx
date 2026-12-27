@@ -159,6 +159,12 @@ function FRAME_TIME_getSnapshot() {
         var numItems = 0;
         try { numItems = proj.numItems; } catch (e2) {}
 
+        var rqCount = 0;
+        try { rqCount = proj.renderQueue.numItems; } catch (eRqCount) {}
+
+        var selProjCount = 0;
+        try { selProjCount = proj.selection ? proj.selection.length : 0; } catch (eProjSel) {}
+
         var compSig = "none";
         try {
             var activeItem = proj.activeItem;
@@ -169,26 +175,51 @@ function FRAME_TIME_getSnapshot() {
                 if (selLayers > 0) {
                     try {
                         var l0 = activeItem.selectedLayers[0];
-                        layerSig = l0.index + ":" + l0.inPoint.toFixed(2) + ":" + l0.outPoint.toFixed(2) + ":" + l0.startTime.toFixed(2);
-                        if (l0.transform && l0.transform.position) {
-                            layerSig += ":" + String(l0.transform.position.value);
+                        layerSig = l0.index + ":" + l0.name + ":" + (l0.enabled ? "1" : "0") + (l0.solo ? "1" : "0") + ":" +
+                            l0.inPoint.toFixed(2) + ":" + l0.outPoint.toFixed(2) + ":" + l0.startTime.toFixed(2);
+                        if (l0.transform) {
+                            try { if (l0.transform.position) { layerSig += ":p" + String(l0.transform.position.value).slice(0, 32); } } catch (eTp) {}
+                            try { if (l0.transform.scale) { layerSig += ":s" + String(l0.transform.scale.value).slice(0, 24); } } catch (eTs) {}
+                            try { if (l0.transform.rotation) { layerSig += ":r" + String(l0.transform.rotation.value).slice(0, 16); } } catch (eTr) {}
+                            try { if (l0.transform.opacity) { layerSig += ":o" + String(l0.transform.opacity.value).slice(0, 12); } } catch (eTo) {}
+                            try { if (l0.transform.anchorPoint) { layerSig += ":a" + String(l0.transform.anchorPoint.value).slice(0, 24); } } catch (eTa) {}
                         }
                     } catch (e3) {}
                 }
-                var propKeys = 0;
+                var propSig = "";
                 if (selProps > 0) {
-                    try {
-                        propKeys = activeItem.selectedProperties[0].numKeys || 0;
-                    } catch (e4) {}
+                    var pLimit = selProps > 3 ? 3 : selProps;
+                    for (var pi = 0; pi < pLimit; pi++) {
+                        try {
+                            var pr = activeItem.selectedProperties[pi];
+                            if (!pr) continue;
+                            var pPart = pr.name + "#" + (pr.numKeys || 0);
+                            if (pr.propertyType === PropertyType.PROPERTY &&
+                                pr.propertyValueType !== PropertyValueType.NO_VALUE &&
+                                pr.propertyValueType !== PropertyValueType.CUSTOM_VALUE) {
+                                try {
+                                    pPart += "=" + String(pr.value).slice(0, 40);
+                                } catch (ePv) {}
+                            }
+                            propSig += pPart + ";";
+                        } catch (e4) {}
+                    }
                 }
-                compSig = activeItem.name + "|" + activeItem.numLayers + "|" + activeItem.time.toFixed(3) + "|" + selLayers + "|" + selProps + "|" + layerSig + "|" + propKeys;
+                var waSig = "";
+                try {
+                    waSig = activeItem.workAreaStart.toFixed(2) + "-" + activeItem.workAreaDuration.toFixed(2);
+                } catch (eWa) {}
+                compSig = activeItem.name + "|" + activeItem.numLayers + "|" + activeItem.time.toFixed(3) + "|" +
+                    waSig + "|" + selLayers + "|" + selProps + "|" + layerSig + "|" + propSig;
+            } else if (activeItem) {
+                compSig = "item:" + activeItem.name + ":" + selProjCount;
             }
         } catch (e5) {}
 
         var isDirty = false;
         try { isDirty = Boolean(proj.dirty); } catch (e6) {}
 
-        var activitySig = numItems + "::" + compSig + "::" + (isDirty ? "1" : "0");
+        var activitySig = numItems + "::" + rqCount + "::" + selProjCount + "::" + compSig + "::" + (isDirty ? "1" : "0");
 
         return "{" +
             "\"ok\":true," +

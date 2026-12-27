@@ -389,6 +389,11 @@ button, input, select {
   cursor: pointer;
 }
 
+.btn-xs-sq:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 /* Banners */
 .banner {
   padding: 7px 10px;

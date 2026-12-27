@@ -3,7 +3,7 @@
   "use strict";
 
   var STORAGE_KEY = "frame_time_v1";
-  var APP_VERSION = "1.0.2";
+  var APP_VERSION = "1.0.3";
   var pendingDownloadUrl = "";
   var cs = new window.AECEPBridge();
   var inAE = cs.inCEPHost();
@@ -73,6 +73,7 @@
         chimeType: "soft-bell",
         volume: 65,
         pauseOnBreak: true,
+        autoResumeBreakOnActivity: true,
         routineEnabled: true,
         routineTargets: { stretch: 3, water: 6, eye: 6 },
         collapsedCards: { timeline: false, break: false },
@@ -104,6 +105,7 @@
   var ticksSinceSave = 0;
   var periodFilter = "all";
   var statsMode = "week";
+  var weekOffset = 0;
   var calYear = new Date().getFullYear();
   var calMonth = new Date().getMonth();
   var selectedChartDateKey = null;
@@ -113,21 +115,37 @@
   var resetArmTimer = null;
   var breakModalTimer = null;
   var breakElapsedSec = 0;
+  var isBreakModalOpen = false;
+  var breakModalOpenedMs = 0;
+  var breakWasManual = false;
+  var breakActivityChanges = 0;
   var armedDeleteKey = null;
   var armedDeleteTimer = null;
   var audioCtx = null;
 
   function dateKeyOffset(daysAgo) {
-    var d = new Date(Date.now() - daysAgo * 86400000);
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - daysAgo);
     var y = d.getFullYear();
     var m = String(d.getMonth() + 1).padStart(2, "0");
     var day = String(d.getDate()).padStart(2, "0");
     return y + "-" + m + "-" + day;
   }
 
+  function formatShortMonthDay(daysAgo) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - daysAgo);
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return months[d.getMonth()] + " " + d.getDate();
+  }
+
   function shortDayLabel(daysAgo) {
     if (daysAgo === 0) return "Today";
-    var d = new Date(Date.now() - daysAgo * 86400000);
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - daysAgo);
     var names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     return names[d.getDay()];
   }
@@ -628,13 +646,26 @@
 
     var colorMap = getProjectColorMap();
 
-    // 1. Build Last 7 Days per-project stacked data from dailyLogs
+    // 1. Build 7-Day Window per-project stacked data from dailyLogs (supports browsing past weeks)
     var days = [];
     var maxDaySec = 0;
     var weekTotalSec = 0;
     var seenWeekProjects = {};
+    var weekProjTotals = {};
+    var startDaysAgo = weekOffset * 7 + 6;
+    var endDaysAgo = weekOffset * 7;
 
-    for (var dAgo = 6; dAgo >= 0; dAgo--) {
+    var weekLabelEl = document.getElementById("week-range-label");
+    var weekNextBtn = document.getElementById("week-next-btn");
+    var weekTodayBtn = document.getElementById("week-today-btn");
+    var rangeLabel = weekOffset === 0
+      ? "Last 7 Days"
+      : (formatShortMonthDay(startDaysAgo) + " – " + formatShortMonthDay(endDaysAgo));
+    if (weekLabelEl) weekLabelEl.textContent = rangeLabel;
+    if (weekNextBtn) weekNextBtn.disabled = (weekOffset <= 0);
+    if (weekTodayBtn) weekTodayBtn.classList.toggle("hidden", weekOffset <= 0);
+
+    for (var dAgo = startDaysAgo; dAgo >= endDaysAgo; dAgo--) {
       var dk = dateKeyOffset(dAgo);
       var log = state.dailyLogs[dk];
       var byProj = {};
@@ -653,6 +684,13 @@
             byProj[pk] = { key: pk, name: b.projectName || "Project", sec: 0 };
           }
           byProj[pk].sec += sec;
+          if (pk !== "__unsaved__") {
+            if (!weekProjTotals[pk]) {
+              weekProjTotals[pk] = { key: pk, name: b.projectName || "Project", editSeconds: 0, renderSeconds: 0 };
+            }
+            if (b.kind === "render") weekProjTotals[pk].renderSeconds += sec;
+            else weekProjTotals[pk].editSeconds += sec;
+          }
           tot += sec;
           seenWeekProjects[pk] = byProj[pk].name;
         });
@@ -660,10 +698,12 @@
       weekTotalSec += tot;
       if (tot > maxDaySec) maxDaySec = tot;
       var segs = Object.keys(byProj).map(function (k) { return byProj[k]; });
+      var dayName = shortDayLabel(dAgo);
+      var fullLbl = dAgo === 0 ? "Today" : (weekOffset === 0 ? dayName : (dayName + ", " + formatShortMonthDay(dAgo)));
       days.push({
         dateKey: dk,
-        label: shortDayLabel(dAgo),
-        shortLabel: dAgo === 0 ? "To" : shortDayLabel(dAgo).slice(0, 2),
+        label: fullLbl,
+        shortLabel: dAgo === 0 ? "To" : dayName.slice(0, 2),
         isToday: dAgo === 0,
         segs: segs,
         editSec: dEdit,
@@ -752,12 +792,22 @@
     if (statsMode === "month") {
       renderMonthCalendar(filteredItems);
     } else {
-      renderEfficiency(filteredItems, days);
+      renderEfficiency(filteredItems, days, rangeLabel);
     }
 
-    // 2. Per-Project Share Horizontal Bars (matching project colors)
+    // 2. Per-Project Share Horizontal Bars (scoped to selected past week when browsing history)
     projBarsEl.innerHTML = "";
-    var sorted = (filteredItems || []).slice().sort(function (a, b) {
+    var barSource = filteredItems || [];
+    if (statsMode === "week" && weekOffset > 0) {
+      var searchQ = (document.getElementById("project-search").value || "").trim().toLowerCase();
+      barSource = Object.keys(weekProjTotals).map(function (pk) { return weekProjTotals[pk]; }).filter(function (wp) {
+        if (!searchQ) return true;
+        var orig = state.projects[wp.key];
+        var hay = (wp.name + " " + ((orig && orig.tag) || "")).toLowerCase();
+        return hay.indexOf(searchQ) !== -1;
+      });
+    }
+    var sorted = barSource.slice().sort(function (a, b) {
       return ((b.editSeconds || 0) + (b.renderSeconds || 0)) - ((a.editSeconds || 0) + (a.renderSeconds || 0));
     }).slice(0, 5);
 
@@ -923,7 +973,7 @@
     renderEfficiency(filteredItems, monthDays);
   }
 
-  function renderEfficiency(filteredItems, daysData) {
+  function renderEfficiency(filteredItems, daysData, rangeLabel) {
     var titleEl = document.getElementById("eff-scope-title");
     var clearBtn = document.getElementById("eff-clear-day");
     var focusBadge = document.getElementById("eff-focus-badge");
@@ -956,6 +1006,13 @@
           iSec += d.idleSec || 0;
         });
         titleEl.textContent = MONTH_NAMES[calMonth] + " • Efficiency";
+      } else if (weekOffset > 0 && statsMode === "week" && daysData) {
+        daysData.forEach(function (d) {
+          eSec += d.editSec || 0;
+          rSec += d.renderSec || 0;
+          iSec += d.idleSec || 0;
+        });
+        titleEl.textContent = (rangeLabel || "Past Week") + " • Efficiency";
       } else if (periodFilter === "today" && daysData && daysData.length) {
         var todayObj = daysData[daysData.length - 1];
         eSec = todayObj.editSec || 0;
@@ -1189,6 +1246,18 @@
       if (isIdle) {
         isIdle = false;
       }
+      if (isBreakModalOpen && state.settings.autoResumeBreakOnActivity !== false) {
+        var sinceModalMs = Date.now() - breakModalOpenedMs;
+        var settleMs = breakWasManual ? 12000 : 4000;
+        if (sinceModalMs >= settleMs) {
+          breakActivityChanges += 1;
+          if (breakActivityChanges >= 2 || sinceModalMs >= 15000) {
+            var tookRealBreak = breakElapsedSec >= 60;
+            closeBreakModal(tookRealBreak);
+            showFeedback(tookRealBreak ? "Welcome back — timer resumed" : "AE work detected — timer kept running");
+          }
+        }
+      }
     }
   }
 
@@ -1261,7 +1330,7 @@
         if (state.settings.breakEnabled) {
           breakSecondsElapsed += sec;
           if (breakSecondsElapsed >= state.settings.breakIntervalMin * 60) {
-            openBreakModal();
+            openBreakModal(false);
           }
         }
       } else {
@@ -1356,7 +1425,12 @@
     ruler.title = allowGoalMouse ? "Scroll wheel to zoom daily goal" : "";
   }
 
-  function openBreakModal() {
+  function openBreakModal(isManual) {
+    isBreakModalOpen = true;
+    breakModalOpenedMs = Date.now();
+    breakWasManual = Boolean(isManual);
+    breakActivityChanges = 0;
+
     if (state.settings.pauseOnBreak) {
       isPaused = true;
       renderStatus();
@@ -1381,6 +1455,8 @@
   }
 
   function closeBreakModal(resetBreak) {
+    isBreakModalOpen = false;
+    breakActivityChanges = 0;
     clearInterval(breakModalTimer);
     document.getElementById("break-modal").classList.add("hidden");
     if (resetBreak) {
@@ -1512,7 +1588,7 @@
     });
 
     document.getElementById("cancel-reset-btn").addEventListener("click", disarmReset);
-    document.getElementById("manual-break-btn").addEventListener("click", openBreakModal);
+    document.getElementById("manual-break-btn").addEventListener("click", function () { openBreakModal(true); });
 
     // Edit Mode
     document.getElementById("edit-time-btn").addEventListener("click", function () { setEditTimeMode(!isEditTimeMode); });
@@ -1678,6 +1754,23 @@
       selectedChartDateKey = null;
       renderProjects();
     });
+    document.getElementById("week-prev-btn").addEventListener("click", function () {
+      weekOffset += 1;
+      selectedChartDateKey = null;
+      renderProjects();
+    });
+    document.getElementById("week-next-btn").addEventListener("click", function () {
+      if (weekOffset > 0) {
+        weekOffset -= 1;
+        selectedChartDateKey = null;
+        renderProjects();
+      }
+    });
+    document.getElementById("week-today-btn").addEventListener("click", function () {
+      weekOffset = 0;
+      selectedChartDateKey = null;
+      renderProjects();
+    });
     document.getElementById("stats-mode-month").addEventListener("click", function () {
       statsMode = "month";
       selectedChartDateKey = null;
@@ -1787,6 +1880,11 @@
 
     document.getElementById("opt-pause-on-break").addEventListener("change", function (e) {
       state.settings.pauseOnBreak = e.target.checked;
+      persistState();
+    });
+
+    document.getElementById("opt-auto-resume-break").addEventListener("change", function (e) {
+      state.settings.autoResumeBreakOnActivity = e.target.checked;
       persistState();
     });
 
@@ -1997,6 +2095,7 @@
     document.getElementById("opt-chime-type").value = s.chimeType;
     document.getElementById("opt-volume").value = String(s.volume);
     document.getElementById("opt-pause-on-break").checked = Boolean(s.pauseOnBreak);
+    document.getElementById("opt-auto-resume-break").checked = s.autoResumeBreakOnActivity !== false;
     document.getElementById("opt-routine-enabled").checked = Boolean(s.routineEnabled);
     var rt = s.routineTargets || { stretch: 3, water: 6, eye: 6 };
     document.getElementById("opt-target-stretch").value = String(rt.stretch || 3);
